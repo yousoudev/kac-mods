@@ -1,6 +1,6 @@
 # Contour Wall Building
 
-Select a stone or wooden castle block, press on an existing wall, then drag along the section you want to raise. Release to order one new block per green tile. Another drag can raise the same section again.
+Select a stone or wooden castle block, press on an existing wall, then drag along the section you want to raise. Release to order one new block per blue-outlined tile. Another drag can raise the same section again.
 
 ## Controls
 
@@ -12,7 +12,7 @@ Select a stone or wooden castle block, press on an existing wall, then drag alon
 | Start on open ground | Uses standard building, including the game's usual drag behavior. |
 | Cancel the build tool | Discards the preview and releases its reservations. |
 
-The starting tile sets the height for the entire drag. A different height, an unsupported connection, an invalid placement or exhausted materials stops the buildable section. The remaining preview turns red. The game checks the green section again when you release.
+The starting tile sets the height for the entire drag. A different height, an unsupported connection, an invalid placement or exhausted materials stops the buildable section. The remaining preview turns red. The game checks the blue-outlined section again when you release.
 
 Bare gates connect along their wall axis. On the tested build, both gate types contribute six internal height units and a regular castle block contributes two. A bare gate therefore lines up with three wall layers. Stone-on-wood conversion is available through standard placement. Contour raising preserves the wooden layers.
 
@@ -31,6 +31,7 @@ Tested on Windows Steam build **26854949**, Unity **2019.4.41f2**, with mouse an
 - **Route tests** cover straight walls, L and zigzag routes, backtracking, branch changes, partial and complete rings, disconnected tiles and a 9,361-tile contour.
 - **Automated in-game tests** loaded a copy of an existing kingdom, queued new walls, raised an L twice, encountered a height break, reached the wooden height limit, raised a wall over a gate and changed the underlying world before confirmation. They also exercised the live mode switch, exact material costs, a competing resource reservation, cancellation and gold accounting. A separate game process loaded the raised wall after uninstalling the mod.
 - **HUD tests** checked the tooltip bounds at 1280×720 and 1600×900 with two UI scale settings.
+- **Outline regression test** checks the rendered-frame highlight color of every tile as a mixed blue/red selection grows, shrinks and stays under a stationary cursor.
 - **Large-city test** traced 256 actual building previews in order. Each stayed invalid beyond the first tile rejected by the game's terrain rules.
 - **Manual coverage** remains for the physical left and right Ctrl keys during a mouse drag, ultrawide displays and other game builds. The route benchmark measures selection logic. Rendering many thousands of simultaneous building previews has not been benchmarked.
 

@@ -1,6 +1,7 @@
 // Install as a SEPARATE local test mod. Inert unless the launching process
 // specifies a scratch directory containing a copy of an existing save.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -22,6 +23,7 @@ namespace ContourWallBuildingTests
         private PlacementMode mode;
         private float oldScale;
         private float loadedAt;
+        private bool outlinesChecked;
 
         public void SceneLoaded(KCModHelper helper)
         {
@@ -36,6 +38,7 @@ namespace ContourWallBuildingTests
             try
             {
                 if (stage == 1 && Time.realtimeSinceStartup - loadedAt < 8f) return;
+                if (stage == 3 && !outlinesChecked) return;
                 if ((stage == 3 || stage == 5 || stage == 11 || stage == 13 || stage == 15 || stage == 17) &&
                     Time.realtimeSinceStartup - loadedAt < 2f) return;
                 if (stage++ == 0)
@@ -57,7 +60,7 @@ namespace ContourWallBuildingTests
                     loadedAt = Time.realtimeSinceStartup;
                     return;
                 }
-                if (stage == 2) { Run(); loadedAt = Time.realtimeSinceStartup; }
+                if (stage == 2) { Run(); StartCoroutine(CheckOutlineFrames()); loadedAt = Time.realtimeSinceStartup; }
                 if (stage == 4)
                 {
                     CheckHint();
@@ -151,7 +154,7 @@ namespace ContourWallBuildingTests
             Begin(stone, a); Target(d);
             Check(string.Join(",", Flags()) == "True,False,False,False", "height barrier invalidates remainder");
             Check(mode.AcceptPlacement() && a.CurrentStackHeight() == 4*h && d.CurrentStackHeight() == 3*h,
-                "only green prefix built");
+                "only the buildable prefix was placed");
             Cell ga = At(0, 2), gb = At(1, 2), gc = At(2, 2);
             Building placedGate = Place(gate, gb);
             placedGate.transform.GetChild(0).rotation = Quaternion.identity;
@@ -181,6 +184,38 @@ namespace ContourWallBuildingTests
             MoneyChecks();
             MaterialChecks();
             Begin(stone, a);
+        }
+
+        private IEnumerator CheckOutlineFrames()
+        {
+            var ghosts = (List<Building>)AccessTools.Field(typeof(PlacementMode), "buildings").GetValue(mode);
+            var currentColor = AccessTools.Field(typeof(Assets.ObjectHighlighter), "currOutlineColor");
+            var endOfFrame = new WaitForEndOfFrame();
+            yield return endOfFrame;
+            float started = Time.realtimeSinceStartup;
+            int frames = 0;
+            do
+            {
+                // Extend and retract a mixed route, then hold past two validation intervals.
+                int z = frames == 1 ? 1 : 0;
+                pointer = At(2, z).Center;
+                yield return endOfFrame;
+                try
+                {
+                    if (ghosts.Count != 3 + z) throw new Exception("Unexpected route length " + ghosts.Count);
+                    for (int i = 0; i < ghosts.Count; i++)
+                    {
+                        int expected = i < 2 ? 1 : 2;
+                        int actual = (int)currentColor.GetValue(ghosts[i].highlight);
+                        if (actual != expected) throw new Exception("Outline on tile " + i + " in frame " + frames +
+                            " was " + actual + ", expected " + expected);
+                    }
+                }
+                catch (Exception error) { log.Log("FAIL " + error); Finish(); yield break; }
+                frames++;
+            } while (frames < 6 || Time.realtimeSinceStartup - started < 0.75f);
+            log.Log("PASS blue and red outlines retained in all " + frames + " rendered frames while extending, retracting and holding");
+            outlinesChecked = true;
         }
 
         private void MaterialChecks()

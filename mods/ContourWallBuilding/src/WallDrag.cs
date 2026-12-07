@@ -83,6 +83,14 @@ namespace ContourWallBuilding
 
         internal static void Update(List<Building> ghosts, List<bool> flags, ref bool dragged, ref Building lastValid)
         {
+            UpdateSelection(ghosts, flags, ref dragged, ref lastValid);
+            // GameUI consumes each outline request in LateUpdate and clears it for the next frame.
+            for (int i = 0; i < ghosts.Count; i++)
+                ghosts[i].highlight.SetOutlineImmediate(flags[i] ? 1 : 2);
+        }
+
+        private static void UpdateSelection(List<Building> ghosts, List<bool> flags, ref bool dragged, ref Building lastValid)
+        {
             Cell target = World.inst.GetCellData(clamp(owner, cursorPosition(owner), brush));
             if (target == null) target = start;
             bool refresh = !preview || Time.unscaledTime >= nextRefresh;
@@ -160,7 +168,6 @@ namespace ContourWallBuilding
                 if (valid != flags[i]) goldChange += valid ? -1 : 1;
                 flags[i] = valid;
                 ghost.SetValid(valid);
-                ghost.highlight.SetOutlineImmediate(valid ? 1 : 2);
             }
             Player.inst.PlayerLandmassOwner.Gold += goldChange * price.Get(FreeResourceType.Gold);
             lastValid = validCount == 0 ? null : ghosts[validCount - 1];
@@ -168,7 +175,7 @@ namespace ContourWallBuilding
 
         internal static bool PrepareCommit(List<Building> ghosts, List<bool> flags, ref Building lastValid)
         {
-            // Recheck just the green prefix. Newly available resources must not
+            // Recheck just the buildable prefix. Newly available resources must not
             // add a tile the player saw as invalid on the release frame.
             int shown = validCount;
             RefreshBudget();

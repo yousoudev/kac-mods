@@ -1,0 +1,6 @@
+{
+  "uniqueid": "ContourWallBuilding",
+  "name": "Contour Wall Building",
+  "description": "Drag along an existing wall to raise a continuous section by one level. Hold Ctrl for standard building.",
+  "version": "0.1.0"
+}

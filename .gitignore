@@ -1,0 +1,9 @@
+.research/
+.vs/
+**/bin/
+**/obj/
+artifacts/
+*.user
+*.suo
+*.dll
+*.pdb

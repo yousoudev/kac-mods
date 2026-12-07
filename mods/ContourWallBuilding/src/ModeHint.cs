@@ -10,7 +10,6 @@ namespace ContourWallBuilding
         private const string Standard = "ContourWallBuilding/Standard";
         private const string ContourText = "<b>Contour Mode</b>\nHold Ctrl for standard building";
         private const string StandardText = "<b>Standard Mode</b>\nRelease Ctrl for contour building";
-        private static readonly Vector3[] Corners = new Vector3[4];
         private static Tooltip hint;
         private static LanguageSourceData source;
         private static string language;
@@ -18,9 +17,9 @@ namespace ContourWallBuilding
 
         internal static void Show(bool relevant, bool standard)
         {
-            TownNameUI town = TownNameUI.inst;
-            if (!relevant || town == null || !town.isActiveAndEnabled ||
-                !town.cityNameInput.gameObject.activeInHierarchy)
+            IslandInfoContainer panel = relevant && GameUI.inst != null ? GameUI.inst.islandInfoUI : null;
+            RegionNameUI title = panel == null ? null : panel.regionTitleBar;
+            if (title == null || !title.isActiveAndEnabled || !title.regionNameInput.gameObject.activeInHierarchy)
             {
                 if (hint != null && hint.gameObject.activeSelf) hint.gameObject.SetActive(false);
                 return;
@@ -28,11 +27,16 @@ namespace ContourWallBuilding
             if (hint == null)
             {
                 if (GameUI.inst.toolTip == null) return;
-                hint = Object.Instantiate(GameUI.inst.toolTip, town.transform, false);
+                hint = Object.Instantiate(GameUI.inst.toolTip, title.transform, false);
                 hint.name = "ContourWallBuilding Mode";
                 hint.rt = (RectTransform)hint.transform;
+                hint.rt.anchorMin = hint.rt.anchorMax = new Vector2(0f, 1f);
                 hint.rt.pivot = Vector2.zero;
                 hint.rt.localScale = Vector3.one;
+                hint.rt.anchoredPosition3D = new Vector3(4f, 4f, 0f);
+                var layout = hint.GetComponent<LayoutElement>();
+                if (layout == null) layout = hint.gameObject.AddComponent<LayoutElement>();
+                layout.ignoreLayout = true;
                 foreach (Graphic graphic in hint.GetComponentsInChildren<Graphic>(true))
                     graphic.raycastTarget = false;
                 language = null;
@@ -52,14 +56,6 @@ namespace ContourWallBuilding
                 language = current;
                 lastStandard = standard;
             }
-            // Use both real HUD labels. Their world corners already reflect
-            // the player's canvas scale, aspect ratio and localized layout.
-            var name = (RectTransform)town.cityNameInput.transform;
-            name.GetWorldCorners(Corners);
-            Vector3 topLeft = Corners[1];
-            town.citySizeLabel.rectTransform.GetWorldCorners(Corners);
-            topLeft.y = Mathf.Max(topLeft.y, Corners[1].y);
-            hint.rt.position = topLeft + town.transform.TransformVector(Vector3.up * 4f);
         }
 
         private static void Register(string key, string english, string dutch)

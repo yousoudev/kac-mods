@@ -13,7 +13,7 @@ if ($sdk -notmatch '^(\S+) \[(.+)\]$') { throw 'Install a .NET SDK with the Rosl
 $csc = Join-Path $Matches[2] "$($Matches[1])/Roslyn/bincore/csc.dll"
 $null = New-Item -ItemType Directory -Force -Path $out
 $common = @('/nologo', '/noconfig', '/nostdlib+', '/langversion:7.3', '/deterministic+', '/optimize+')
-$refs = @('mscorlib', 'System', 'System.Core', 'netstandard', 'Assembly-CSharp', 'Assembly-CSharp-firstpass',
+$refs = @('mscorlib', 'System', 'System.Core', 'Assembly-CSharp', 'Assembly-CSharp-firstpass',
     '0Harmony', 'UnityEngine', 'UnityEngine.CoreModule', 'UnityEngine.InputLegacyModule', 'UnityEngine.UI',
     'UnityEngine.UIModule', 'UnityEngine.TextRenderingModule', 'Unity.TextMeshPro')
 $references = foreach ($name in $refs) { '/reference:' + (Join-Path $managed "$name.dll") }
